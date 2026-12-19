@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 1 课 · 多个 agent 怎么聊：五种形态</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body class="lesson">
+<main>
+
+<header>
+  <p class="kicker">Hermes 多智能体 · 第 1 课</p>
+  <h1>多个 agent 怎么聊：先认清五种形态</h1>
+  <p class="lede">QNAP 上已经住着六个分工不同的 agent，它们还没一起干过活。这一课把常驻 Bot、Bot 私聊、群聊房间、子智能体和例程放进同一张地图，以后遇到需求，先选形态，再开口。</p>
+  <p class="meta">约 8 分钟 · 文末 4 道场景题 · 主源 <a href="https://hermesagent.com/docs/user-guide/bot-mode">Bot Mode 官方文档</a></p>
+</header>
+
+<section>
+<h2>一个 agent 就是一个 Hermes 家目录</h2>
+<p>Hermes 里说的 Agent（以前叫 profile）就是一个独立的家目录：自己的配置、记忆、技能、登录凭据、会话库，彼此不通。你这台机器上现在有六个：coder、embedded、ops、researcher、selfmedia、writer，再加主 agent default。在终端里敲 <code>hermes -p researcher chat</code>，打开的就是 researcher 那个家的对话。官方文档在<a href="https://hermesagent.com/docs/user-guide/profiles#profiles-agents-and-bots">术语一节</a>里把 Agent、正在运行的 agent、名单里的 agent、平台机器人和子智能体分得很清，值得先扫一眼。</p>
+</section>
+
+<section>
+<h2>Bot Mode 是盖在这层上的聊天界面</h2>
+<p>Desktop 和 Webapp 自带一层叫 Bot Mode 的界面，它把 agent 摆成一份名单：每个 bot 有头像、标题、一句角色描述，还有一间永久对话 Bot Chat。你点它，回来还是那间对话；在里面敲 <code>/new</code> 会被改写成 <code>/compact</code>，因为名单要保住这段关系，不另起新会话。创建时还能给每个 bot 钉自己的模型、写自己的 SOUL.md、勾选它开哪些技能、工具集和 MCP。</p>
+<p>但 Bot Mode 真正的增量不是头像和标题，是让这些 bot 互相说话：在聊天里 <code>@</code> 一个名字，当前 bot 就会带着署名把话捎过去；bot 自己也能用 <code>message_agent</code> 给同伴发消息；几个 bot 还能进同一间房商量。这些能力全部落在已有的 agent 上，所以终端里的 <code>hermes -p</code> 和界面里看到的是同一个它。</p>
+</section>
+
+<section>
+<figure class="map">
+  <div class="map-grid">
+    <div class="map-card">
+      <span class="tag">常驻专家</span>
+      <h4>Bot Chat</h4>
+      <p>一个 agent 一间永久对话。你和它聊，记忆和上下文都留着。</p>
+      <p class="how">点名单里的那个 bot</p>
+    </div>
+    <div class="map-card">
+      <span class="tag">多人商量</span>
+      <h4>群聊房间</h4>
+      <p>2–6 个 bot 一屏对话，最多 3 轮。@点名，@user 叫你拍板。</p>
+      <p class="how">Group chats → +</p>
+    </div>
+    <div class="map-card">
+      <span class="tag">交接棒</span>
+      <h4>Bot 私聊</h4>
+      <p>聊天里 @对方的名字，或 bot 之间用 message_agent 直接发。带署名，回复异步回来。</p>
+      <p class="how">message_agent(target, message)</p>
+    </div>
+    <div class="map-card">
+      <span class="tag">临时工</span>
+      <h4>子智能体</h4>
+      <p>delegate_task 开一个干净上下文的临时工，干完只交摘要。不聊天，不协商。</p>
+      <p class="how">delegate_task(tasks=[…])</p>
+    </div>
+  </div>
+  <div class="map-base"><b>地基</b>　Agent：独立家目录，配置 / 记忆 / 技能 / 凭据 / 会话　·　<b>自转</b>　Routine 例程：绑在 bot 上的 cron　·　<b>外部入口</b>　平台机器人：Telegram / 飞书 / 微信</div>
+  <figcaption>图 1　三种对话（Bot Chat、Bot 私聊、群聊）加一种派活（子智能体），都长在同一批 Agent 上；例程和平台机器人只是另外两个入口。</figcaption>
+</figure>
+</section>
+
+<section>
+<h2>什么时候用哪个</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>你想做的事</th><th>用这个</th><th>为什么</th></tr>
+</thead>
+<tbody>
+<tr>
+<td>三件互不依赖的活并行做，只要结论</td>
+<td>子智能体</td>
+<td>每件事拿一个干净上下文，跑完只回摘要；它们之间不必对话</td>
+</tr>
+<tr>
+<td>长期固定的专家，各聊各的</td>
+<td>Bot Chat</td>
+<td>记忆、技能、模型按角色配好，越用越熟</td>
+</tr>
+<tr>
+<td>让 A 把结论交给 B，B 不用马上回话</td>
+<td>Bot 私聊</td>
+<td>发出即结束本轮，B 的回答以后台完成通知回来；一条链默认最多 4 跳</td>
+</tr>
+<tr>
+<td>几个角色要商量、互相挑刺、当场定稿</td>
+<td>群聊房间</td>
+<td>一屏公开对话、最多 3 轮，@user 把拍板权留给你</td>
+</tr>
+<tr>
+<td>到点自己干活，不用你先开口</td>
+<td>Routine 例程</td>
+<td>就是 hermes cron，投递回它的聊天或某个通道</td>
+</tr>
+<tr>
+<td>人在外面，用手机或聊天软件找它</td>
+<td>平台机器人</td>
+<td>同一个 agent 挂到 Telegram / 飞书 / 微信上的账号</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section>
+<h2>房间里真正会发生什么</h2>
+<ul>
+<li>你发一条消息，房间最多触发 3 轮轮流发言。@谁就只有谁接；没人被 @ 时所有成员都会收到，但每个人自己决定说还是不说。</li>
+<li>成员之间也能互相 @ 拉人；觉得该你定的事就 @user，群行会亮“需要你”的徽标。</li>
+<li>Stop 按钮停整轮；消息里挨着 @ 写 stop 或 pause（比如 <code>stop @ops</code>）只停那一个。撞上每条消息 3 轮、10 条的上限时房间会暂停，点 Continue 再来一轮，最多 5 次。</li>
+<li>每个成员在房间里有一间隐藏会话，越聊越熟；长到开始空回复时，去群设置给那一位点 Compress history。</li>
+<li>房间由 gateway 调度和落盘，关掉客户端它还跑，重开时补上。</li>
+</ul>
+<p class="small">细规则都收在<a href="../reference/multi-agent-map.html">速查卡</a>里，用到时翻。</p>
+</section>
+
+<section>
+<h2>你的起跑线</h2>
+<p>我查了这台 QNAP 的现状：六个 profile 都在，coder、ops、researcher、writer 的 <code>profile.yaml</code> 里已经有 Bot Mode 的标记 <code>ui_meta.hermes-bots</code>，名单这套在这台机器上已经就位；状态库里还没有任何房间记录，说明你还没开过群聊。下一课就拿现成的 researcher 和 writer 开第一间房，跑一次“查完资料交稿”的交接。先把这一课的地图记住。</p>
+</section>
+
+<section>
+<h2>练一练</h2>
+<p class="quiz-progress">0 / 4 已答对</p>
+
+<div class="quiz">
+  <p class="q-num">01 / 04</p>
+  <p class="q-text">三个互不依赖的小任务要同时做，每个只要一份结论，不用彼此交谈。</p>
+  <div class="opt-list">
+    <button class="opt" data-correct="1">子智能体</button>
+    <button class="opt">群聊房间</button>
+    <button class="opt">定时例程</button>
+    <button class="opt">私聊搭档</button>
+  </div>
+  <p class="feedback"></p>
+  <div class="why">子智能体起于干净上下文，各自跑完只交摘要，适合一次性并行；它不支持来回对话，所以“不用彼此交谈”正好对上。见 <a href="https://hermesagent.com/docs/user-guide/features/delegation">Delegation 文档</a>。</div>
+</div>
+
+<div class="quiz">
+  <p class="q-num">02 / 04</p>
+  <p class="q-text">研究员和写手要来回把稿子商量成熟，最后由你拍板定稿。</p>
+  <div class="opt-list">
+    <button class="opt">子智能体</button>
+    <button class="opt" data-correct="1">群聊房间</button>
+    <button class="opt">定时例程</button>
+    <button class="opt">私聊搭档</button>
+  </div>
+  <p class="feedback"></p>
+  <div class="why">群聊让 2–6 个 bot 共享一屏、最多 3 轮；成员可以用 @user 把决定权交给你，“需要你”徽标会亮。见 <a href="https://hermesagent.com/docs/user-guide/bot-mode#groups-and-group-chats">Groups and group chats</a>。</div>
+</div>
+
+<div class="quiz">
+  <p class="q-num">03 / 04</p>
+  <p class="q-text">每天早上八点自动整理一份简报，发回它自己的聊天。</p>
+  <div class="opt-list">
+    <button class="opt">子智能体</button>
+    <button class="opt">群聊房间</button>
+    <button class="opt" data-correct="1">定时例程</button>
+    <button class="opt">私聊搭档</button>
+  </div>
+  <p class="feedback"></p>
+  <div class="why">Routine 就是绑在 bot 上的 cron，投递目标可以选回它的聊天；它不是对话，是你不在时的自转。见 <a href="https://hermesagent.com/docs/user-guide/features/cron">Cron 文档</a>。</div>
+</div>
+
+<div class="quiz">
+  <p class="q-num">04 / 04</p>
+  <p class="q-text">群聊里你发了一句没 @ 任何人的话，按默认设置谁来接？</p>
+  <div class="opt-list">
+    <button class="opt" data-correct="1">所有成员都会</button>
+    <button class="opt">只有发起的人</button>
+    <button class="opt">沉默的成员会</button>
+    <button class="opt">系统随机指派</button>
+  </div>
+  <p class="feedback"></p>
+  <div class="why">默认是 Everyone：所有成员都收到，各自决定开口还是沉默，没人有可说的事就整轮安静下来。只想某一位接就 @它。</div>
+</div>
+</section>
+
+<section>
+<h2>主源与下一步</h2>
+<p>主源是官方文档的 <a href="https://hermesagent.com/docs/user-guide/bot-mode#groups-and-group-chats">Bot Mode · Groups and group chats</a>，接着读同页的 Bot-to-bot messaging 一节，十分钟能把这一课的规则全部对上号。</p>
+<p>课后一分钟验证：打开你平常使用的客户端，找找 Agents 名单（Desktop 和 Webapp 里在左侧 Agents；Webapp 就是你 dashboard 登录后的界面），数数看到几个 bot。找不到入口就告诉我，我来确认你那个客户端该走哪条路，终端里也能用 <code>hermes -p researcher chat</code> 直接进它的对话。</p>
+<div class="teacher-note">我是你的老师。哪条规则没看懂、想拿你自己的任务试着挑形态，直接在聊天里问我。</div>
+</section>
+
+<nav class="lesson-nav no-print">
+  <a href="../reference/multi-agent-map.html">速查卡 · 形态与规则 →</a>
+  <span class="spacer"></span>
+  <a href="../index.html">课程目录</a>
+</nav>
+
+<footer class="colophon">依据 Hermes Agent 官方文档整理，界面以你当前的客户端为准。</footer>
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

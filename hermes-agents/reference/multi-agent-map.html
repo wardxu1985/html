@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>速查卡 · Hermes 多智能体形态</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body class="reference">
+<main>
+<header>
+  <p class="kicker">Hermes 多智能体 · 速查卡</p>
+  <h1>形态、通道与规则</h1>
+  <p class="meta">配合 <a href="../lessons/0001-multi-agent-map.html">第 1 课</a> 使用 · 依据 Bot Mode / Agents 官方文档整理（2026-12）</p>
+</header>
+
+<section>
+<h2>五种形态，一张表选完</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>形态</th><th>是什么</th><th>什么时候用</th><th>边界 / 注意</th></tr>
+</thead>
+<tbody>
+<tr>
+<td>子智能体<br><code>delegate_task</code></td>
+<td>全新上下文的临时工，干完只回一份摘要</td>
+<td>几件互不依赖的事并行做，或要隔离掉无关上下文</td>
+<td>不会聊天，不能来回协商；看不见你其他的对话</td>
+</tr>
+<tr>
+<td>Bot Chat</td>
+<td>一个 agent + 一间永久对话，在 Agents 名单里常驻</td>
+<td>长期分工的专家：各聊各的，记忆和技能越用越熟</td>
+<td>一次只对一个；它不知道别的 bot 在干嘛</td>
+</tr>
+<tr>
+<td>Bot 私聊<br><code>message_agent</code> / <code>@名字</code></td>
+<td>A 把话捎给 B，自动署名，异步回执</td>
+<td>交接棒：研究员查完把结论交给写手</td>
+<td>发出即结束本轮，回复以后台通知回来；一条链最多 4 跳（默认）</td>
+</tr>
+<tr>
+<td>群聊房间</td>
+<td>2–6 个 bot 共处一屏对话，最多 3 轮轮流发言</td>
+<td>需要商量、互挑毛病、当场定稿</td>
+<td>没人被 @ 时全员都会收到；硬上限 10 条/发、3 轮，撞上限会暂停等你点 Continue</td>
+</tr>
+<tr>
+<td>Routines（例程）</td>
+<td>绑在某个 bot 上的 cron，就是 <code>hermes cron</code> 的别名</td>
+<td>到点自己干活，结果发回它的聊天或某通道</td>
+<td>不是对话；<code>hermes cron list</code> 里能看到（经典界面下名字带 <code>[bot:</code> 前缀）</td>
+</tr>
+<tr>
+<td>平台机器人<br>Messaging bot</td>
+<td>同一个 agent 挂在 Telegram / 飞书 / 微信等平台的账号</td>
+<td>人在外面，用手机或聊天软件找它</td>
+<td>入口不同，底层仍是这个 agent 的家目录</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section>
+<h2>三个问题定形态</h2>
+<ol>
+<li>这件事需要几个角色来回商量吗？不需要 → 一条指令：活很简单给一个 agent，活要并行给子智能体。</li>
+<li>那几个角色是长期固定的分工（研究员 / 写手 / 运维）吗？是 → 开一间群聊房间，把对应的 bot 拉进来；不是 → 子智能体。</li>
+<li>是到点自己干，不由你此刻开口？是 → 给某个 bot 加一条例程（Routine）。</li>
+</ol>
+</section>
+
+<section>
+<h2>群聊房间规则</h2>
+<div class="ref-grid">
+<section>
+<h3>谁说话</h3>
+<p>@谁就只有谁回；没人被 @ 时所有成员都会收到消息，各自决定说还是不说。成员也可以 <code>@对方</code> 拉人进来，或者 <code>@user</code> 把判断权交给你（群行会出现“需要你”的徽标）。</p>
+</section>
+<section>
+<h3>轮次与上限</h3>
+<p>一条消息最多触发 3 轮、10 条消息；撞上限时房间显示 Paused，点 Continue 可再要一轮（最多 5 次），点 Stop 结束。</p>
+</section>
+<section>
+<h3>怎么停</h3>
+<p>Stop 按钮停整轮。消息里挨着 @ 写 stop / pause（如 <code>stop @bot</code>）只停那一位。被停的成员恢复后仍会收到它错过的消息。</p>
+</section>
+<section>
+<h3>成员数</h3>
+<p>一个群 2–6 个 bot。可随时在 Manage members 里增删，历史与成员各自的房间会话都保留。新增成员首轮会读到近期房间记录。</p>
+</section>
+<section>
+<h3>上下文</h3>
+<p>每位成员有隐藏的房间会话（标题 <code>Group:</code>），越聊越熟；长到一定程度会开始空回复，到群设置里点 Compress history 压缩那一位。</p>
+</section>
+<section>
+<h3>关掉客户端还跑吗</h3>
+<p>跑。gateway 拥有的群聊由网关调度并落盘，关掉 Desktop 也会继续，重开时补上。classic 房间才依赖 Desktop 开着。</p>
+</section>
+</div>
+</section>
+
+<section>
+<h2>Bot 私聊（message_agent）规则</h2>
+<ul>
+<li>目标是对方的 profile 名、友好名或 @tag；<code>@hermes</code> 永远指主 Bot。profile 名优先匹配，重名友好名会拒绝并要求指明。</li>
+<li>发送方不转发原话，由 bot 自己组织消息，自动带“Message from 🤖”署名。</li>
+<li>可以带两条标签：<code>constraints</code>（约束）和 <code>expecting</code>（要什么回来）。</li>
+<li>接收方在该轮的最后回复会被自动送回来；想故意沉默就用 <code>[SILENT]</code> 之类的静默记号。</li>
+<li>防打乒乓：回给上一位的消息自动变成“无需回复”；每轮互相发言的默认上限 <code>gateway.bot_loop_guard.max_hops: 4</code>。</li>
+<li>失败重试最多一次，仅限临时故障（目标离线、超时、限流）；认证、配额、配置错误直接报出。<code>queued</code> 只代表已入队，不代表已送达。</li>
+</ul>
+</section>
+
+<section>
+<h2>CLI 对照</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>想做的事</th><th>命令 / 位置</th></tr></thead>
+<tbody>
+<tr><td>看有哪些 agent</td><td><code>hermes profile list</code></td></tr>
+<tr><td>打开某个 bot 的对话</td><td><code>hermes -p researcher chat</code></td></tr>
+<tr><td>打开它的 Bot Chat（续上那间永久对话）</td><td><code>hermes -p researcher chat -c "Bot Chat" --create-if-missing</code></td></tr>
+<tr><td>看它的例程</td><td><code>hermes cron list</code></td></tr>
+<tr><td>改它的名字 / 描述</td><td><code>hermes profile rename</code> · <code>hermes profile describe</code></td></tr>
+<tr><td>桌面 / Webapp 界面入口</td><td>Agents 侧栏与 Agents 整页；Group chats 区；Routines 页</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section>
+<h2>headless 安装要手动补的两件事</h2>
+<p class="small">没有 Desktop 写标记的纯网关机器上，<code>message_agent</code> 工具与团队通信协议不会自动出现。需要两个条件同时满足：某 profile 的会话库里有一间标题恰为 <code>Bot Chat</code> 的会话；至少一个 profile 的 <code>profile.yaml</code> 里有空的 <code>ui_meta: hermes-bots: {}</code> 块。给 bot 跑一次 <code>hermes -p &lt;bot&gt; chat -c "Bot Chat" --create-if-missing</code> 即可建好那间会话。QNAP 上已有 4 个 profile 带这块标记。</p>
+</section>
+
+<section>
+<h2>出处</h2>
+<ul class="small">
+<li><a href="https://hermesagent.com/docs/user-guide/bot-mode">Bot Mode · hermesagent.com</a>（名单、群聊、bot-to-bot、Routines）</li>
+<li><a href="https://hermesagent.com/docs/user-guide/profiles#profiles-agents-and-bots">Agents（Profiles）· 术语与创建</a></li>
+<li><a href="https://hermesagent.com/docs/user-guide/features/delegation">Delegation · delegate_task</a></li>
+<li><a href="https://hermesagent.com/docs/user-guide/features/cron">Cron Jobs</a></li>
+</ul>
+</section>
+
+<nav class="lesson-nav no-print">
+  <a href="../lessons/0001-multi-agent-map.html">← 第 1 课 · 多智能体地图</a>
+  <span class="spacer"></span>
+  <a href="../index.html">课程目录</a>
+</nav>
+</main>
+</body>
+</html>

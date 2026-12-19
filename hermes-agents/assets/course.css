@@ -1,0 +1,428 @@
+/* Hermes 多智能体课程 · 共享样式 course.css */
+
+:root {
+  --paper: #FCFAF5;
+  --paper-dim: #F4F0E6;
+  --ink: #1F1B15;
+  --ink-soft: #3C362C;
+  --muted: #6E6657;
+  --rule: #DCD4C4;
+  --rule-strong: #1F1B15;
+  --accent: #9C3B16;
+  --accent-soft: #F5E6DA;
+  --ok: #3E6217;
+  --ok-bg: #EDF4DF;
+  --bad: #A11440;
+  --bad-bg: #FBE8EE;
+  --serif: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", Georgia, "Times New Roman", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Courier New", monospace;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.8;
+  text-rendering: optimizeLegibility;
+}
+
+main {
+  max-width: 43rem;
+  margin: 0 auto;
+  padding: 2.6rem 1.3rem 5rem;
+}
+
+/* ---------- 标题区 ---------- */
+
+.kicker {
+  margin: 0 0 .4rem;
+  font-family: var(--sans);
+  font-size: .78rem;
+  letter-spacing: .16em;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+h1 {
+  margin: .15em 0 .45em;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: clamp(1.85rem, 5vw, 2.5rem);
+  line-height: 1.3;
+  letter-spacing: .01em;
+}
+
+.lede {
+  margin: 0 0 .9rem;
+  font-family: var(--serif);
+  font-size: 1.14rem;
+  line-height: 1.85;
+  color: var(--ink-soft);
+}
+
+.meta {
+  margin: 0;
+  font-size: .82rem;
+  color: var(--muted);
+}
+
+.meta a { color: var(--muted); }
+
+/* ---------- 正文 ---------- */
+
+h2 {
+  margin: 2.7rem 0 .7rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid var(--rule);
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 1.34rem;
+  line-height: 1.45;
+}
+
+h3 {
+  margin: 1.6rem 0 .4rem;
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+p { margin: .65rem 0; }
+
+a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+a:hover { text-decoration-thickness: 2px; }
+
+strong { font-weight: 600; }
+
+code {
+  font-family: var(--mono);
+  font-size: .86em;
+  background: var(--paper-dim);
+  padding: .1em .35em;
+  border-radius: 3px;
+}
+
+ul, ol { padding-left: 1.25rem; margin: .6rem 0; }
+li { margin: .35rem 0; }
+
+.small { font-size: .88rem; color: var(--muted); }
+
+/* ---------- 引用与提示 ---------- */
+
+.callout {
+  margin: 1.4rem 0;
+  padding: .85rem 1.05rem;
+  border-left: 3px solid var(--accent);
+  background: linear-gradient(90deg, var(--accent-soft), rgba(245, 230, 218, 0) 78%);
+  border-radius: 0 4px 4px 0;
+  font-size: .95rem;
+}
+
+.callout p { margin: .3rem 0; }
+
+blockquote {
+  margin: 1.2rem 0;
+  padding: .1rem 0 .1rem 1.1rem;
+  border-left: 2px solid var(--rule);
+  font-family: var(--serif);
+  color: var(--ink-soft);
+}
+
+/* ---------- 表格 ---------- */
+
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .92rem;
+  line-height: 1.68;
+}
+
+th {
+  text-align: left;
+  font-family: var(--serif);
+  font-weight: 700;
+  padding: .45rem .55rem;
+  border-bottom: 1.5px solid var(--rule-strong);
+  white-space: nowrap;
+}
+
+td {
+  padding: .6rem .55rem;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+
+tbody tr:last-child td { border-bottom: 1.5px solid var(--rule-strong); }
+
+td:first-child { font-weight: 600; white-space: nowrap; }
+
+/* ---------- 形态图（CSS 卡片图） ---------- */
+
+.map {
+  margin: 1.5rem 0 1rem;
+}
+
+.map-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .7rem;
+}
+
+.map-card {
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: #fff;
+  padding: .8rem .9rem .75rem;
+}
+
+.map-card .tag {
+  display: inline-block;
+  font-size: .72rem;
+  letter-spacing: .12em;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: .15rem;
+}
+
+.map-card h4 {
+  margin: 0 0 .25rem;
+  font-family: var(--serif);
+  font-size: 1.02rem;
+  font-weight: 700;
+}
+
+.map-card p {
+  margin: 0;
+  font-size: .86rem;
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+
+.map-card .how {
+  margin-top: .35rem;
+  font-family: var(--mono);
+  font-size: .78rem;
+  color: var(--muted);
+}
+
+.map-base {
+  margin-top: .7rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: 6px;
+  background: var(--paper-dim);
+  padding: .65rem .9rem;
+  font-size: .86rem;
+  line-height: 1.65;
+}
+
+.map-base b {
+  font-family: var(--serif);
+  font-weight: 700;
+}
+
+figcaption {
+  margin-top: .5rem;
+  font-size: .82rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* ---------- 测验 ---------- */
+
+.quiz {
+  margin: 1.5rem 0;
+  padding: 1rem 1.05rem 1.05rem;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.quiz .q-num {
+  font-size: .75rem;
+  letter-spacing: .14em;
+  color: var(--accent);
+  font-weight: 600;
+  margin: 0 0 .2rem;
+}
+
+.quiz .q-text {
+  margin: 0 0 .75rem;
+  font-family: var(--serif);
+  font-size: 1.02rem;
+  line-height: 1.7;
+}
+
+.opt-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .5rem;
+}
+
+.opt {
+  font: inherit;
+  font-size: .92rem;
+  text-align: center;
+  padding: .55rem .5rem;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.opt:hover { border-color: var(--accent); }
+
+.opt:disabled { cursor: default; }
+
+.opt.correct {
+  background: var(--ok-bg);
+  border-color: var(--ok);
+  color: var(--ok);
+  font-weight: 600;
+}
+
+.opt.wrong {
+  background: var(--bad-bg);
+  border-color: var(--bad);
+  color: var(--bad);
+  animation: nudge .18s ease-in-out 2;
+}
+
+@keyframes nudge {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(-3px); }
+}
+
+.quiz .feedback {
+  margin: .6rem 0 0;
+  font-size: .86rem;
+  min-height: 1.2em;
+  color: var(--bad);
+}
+
+.quiz .why {
+  display: none;
+  margin: .65rem 0 0;
+  padding: .65rem .8rem;
+  border-left: 3px solid var(--ok);
+  background: var(--ok-bg);
+  border-radius: 0 4px 4px 0;
+  font-size: .88rem;
+  line-height: 1.7;
+}
+
+.quiz.done .why { display: block; }
+
+.quiz-progress {
+  margin: .2rem 0 0;
+  font-size: .82rem;
+  color: var(--muted);
+}
+
+/* ---------- 页脚导航 ---------- */
+
+.lesson-nav {
+  margin-top: 3.2rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem 1.4rem;
+  font-size: .9rem;
+}
+
+.lesson-nav .spacer { flex: 1 1 auto; }
+
+.teacher-note {
+  margin-top: 2rem;
+  padding: .8rem 1rem;
+  border: 1px dashed var(--rule);
+  border-radius: 6px;
+  font-size: .88rem;
+  color: var(--ink-soft);
+  background: #fff;
+}
+
+footer.colophon {
+  margin-top: 3rem;
+  font-size: .78rem;
+  color: var(--muted);
+}
+
+/* ---------- 参考页 / 索引页 ---------- */
+
+body.reference main, body.index main { max-width: 50rem; }
+
+.ref-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .9rem 1.4rem;
+  margin: 1rem 0 1.4rem;
+}
+
+.ref-grid section {
+  border-top: 1px solid var(--rule);
+  padding-top: .55rem;
+}
+
+.ref-grid h3 { margin: .1rem 0 .35rem; font-size: .98rem; }
+
+.ref-grid p, .ref-grid ul { font-size: .88rem; line-height: 1.65; margin: .25rem 0; }
+
+dl.glossary { margin: 1rem 0; }
+dl.glossary dt {
+  font-family: var(--serif);
+  font-weight: 700;
+  margin-top: .8rem;
+}
+dl.glossary dd { margin: .15rem 0 0 0; font-size: .93rem; }
+
+.card-list { list-style: none; padding: 0; margin: 1.2rem 0; }
+.card-list li {
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: .75rem .95rem;
+  margin: .55rem 0;
+  background: #fff;
+}
+.card-list .c-title { font-family: var(--serif); font-weight: 700; font-size: 1rem; }
+.card-list .c-desc { font-size: .86rem; color: var(--muted); margin-top: .1rem; }
+
+/* ---------- 窄屏 ---------- */
+
+@media (max-width: 560px) {
+  body { font-size: 16.5px; }
+  .map-grid, .ref-grid, .opt-list { grid-template-columns: 1fr; }
+  main { padding: 1.8rem 1.1rem 4rem; }
+}
+
+/* ---------- 打印 ---------- */
+
+@media print {
+  @page { margin: 14mm 14mm; }
+  body { background: #fff; font-size: 10.5pt; line-height: 1.55; }
+  main { max-width: none; padding: 0; }
+  h2 { break-after: avoid; }
+  .no-print { display: none !important; }
+  .quiz { break-inside: avoid; }
+  .quiz .why { display: block; }
+  .map-card, .callout { break-inside: avoid; }
+  a { color: var(--ink); text-decoration: none; }
+}
